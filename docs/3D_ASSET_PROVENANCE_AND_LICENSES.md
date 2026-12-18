@@ -1,7 +1,7 @@
 # 3D Asset Provenance & Licenses (`HQ-MI-003`)
 
 ## 1. 3D Geometry & Material Textures
-- **All 3D Meshes (`src/components/villa/*`):** 100% original procedural Three.js / React Three Fiber geometry authored specifically for The Moonlight Interiors. Zero third-party unlicensed `.glb`, `.obj`, or `.fbx` models are bundled.
+- **All 3D Meshes (`src/components/villa/*`):** 100% original procedural Three.js / React Three Fiber geometry authored specifically for Feray Interiors. Zero third-party unlicensed `.glb`, `.obj`, or `.fbx` models are bundled.
 - **All 3D Surface Maps (`src/components/villa/materials.ts`):** 100% procedurally generated at runtime via HTML5 Canvas (`travertine`, `travertineBump`, `marble`, `walnut`, `walnutBump`, `oak`, `boucle`, `tileGrid`) — zero third-party texture pack licensing dependencies.
 - **Shader Programs (`src/components/villa/VillaLighting.tsx`):** Custom GLSL atmospheric twilight/evening/day sky dome shader authored in-repo.
 

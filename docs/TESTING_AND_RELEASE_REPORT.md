@@ -1,4 +1,4 @@
-# Testing & Release Validation Report — The Moonlight Interiors (`HQ-MI-002`)
+# Testing & Release Validation Report — Feray Interiors (`HQ-MI-002`)
 
 **Date:** 2026-11-29  
 **Build Target:** Next.js 15.5.29 + TypeScript 5.8 + React Three Fiber 9 + Prisma 6.19

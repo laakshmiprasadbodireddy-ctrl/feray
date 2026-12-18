@@ -48,7 +48,7 @@ export interface SessionPayload {
   role: AdminRole;
 }
 
-const SESSION_COOKIE = "moonlight_admin_session";
+const SESSION_COOKIE = "feray_admin_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 8; // 8 hours
 
 const ARGON_M = 19456; // 19 MiB (OWASP baseline)

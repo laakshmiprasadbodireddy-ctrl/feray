@@ -13,7 +13,7 @@
 - **Accessibility:** Explicit `:focus-visible` outlines (`2px solid #49382D`), semantic `<main>`/`<nav>`/`<aside>`/`<dialog>` roles, `prefers-reduced-motion` support, and keyboard-accessible controls.
 
 ## 3. New Interior-Specific Customer Features
-- **My Moonlight Design Board (`DesignBoardContext.tsx`):** Persistent non-PII shortlist drawer allowing visitors to save rooms, hotspots, and finishes, and attach them directly to enquiries.
+- **My Feray Design Board (`DesignBoardContext.tsx`):** Persistent non-PII shortlist drawer allowing visitors to save rooms, hotspots, and finishes, and attach them directly to enquiries.
 - **Before/After Slider (`BeforeAfterSlider.tsx`):** Interactive comparison slider on project detail pages.
 - **Live Material Switcher:** Real-time countertop (`Calacatta` / `Quartz` / `Granite`) and cabinetry (`Walnut` / `Ivory` / `Charcoal`) finish toggling in the 3D villa.
 - **Restrained Hero Composition:** Villa scene occupies ~80% of the viewport with the hero typography anchored cleanly on the left.

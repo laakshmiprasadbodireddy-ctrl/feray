@@ -1,4 +1,4 @@
-# Backend & Data Architecture — The Moonlight Interiors
+# Backend & Data Architecture — Feray Interiors
 
 ## 1. Modular Monolith Design
 All API endpoints reside within Next.js App Router route handlers (`src/app/api/*`) backed by Prisma ORM (`src/lib/db.ts`) without unnecessary microservices.

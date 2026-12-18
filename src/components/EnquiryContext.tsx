@@ -516,7 +516,7 @@ export function EnquiryProvider({ children }: { children: React.ReactNode }) {
     try {
       const savedDesignToken =
         typeof window !== "undefined"
-          ? localStorage.getItem("moonlight_board_token") || ""
+          ? localStorage.getItem("feray_board_token") || ""
           : "";
       const res = await fetch("/api/enquiries", {
         method: "POST",

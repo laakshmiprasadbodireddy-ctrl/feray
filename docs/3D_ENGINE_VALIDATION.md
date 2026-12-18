@@ -1,4 +1,4 @@
-# 3D Engine Validation Report — The Moonlight Interiors
+# 3D Engine Validation Report — Feray Interiors
 
 ## 1. Structural & Architectural Audit Fixes Applied (`VillaArchitecture.tsx`)
 - **Double-Height Foyer & Pivot Door Coherence:** Confirmed the `4.6m` tall walnut pivot door (`Y: 0.18..4.78`) sits cleanly inside the `7.4m` double-height foyer portal with a `2.3m` glass transom above (`Y: 4.95..7.25`), never intersecting a `3.6m` ceiling.
@@ -9,7 +9,7 @@
 ## 2. Interactive Capabilities Verified in Code
 - **Dollhouse Overview Mode:** Lifts the cantilevered roof slab and positions an isometric camera (`[18.5, 16.5, 22.0]`) with clickable room pins across both floors.
 - **Live Material Customizer:** Switches kitchen island countertops (`Calacatta`, `Quartz`, `Granite`) and cabinetry (`Walnut`, `Ivory`, `Charcoal`) in real time.
-- **Day / Moonlight Lighting:** Interpolates sky shader dome, directional sun/moon shadows, and `2700K` interior/soffit/pool emissive lighting.
+- **Day / Feray lighting:** Interpolates sky shader dome, directional sun/moon shadows, and `2700K` interior/soffit/pool emissive lighting.
 - **HQ / Lite 3D Toggle & WebGL Error Boundary:** Allows reduced DPR/shadow rendering on mobile devices and graceful fallback photography when WebGL is unavailable.
 
 ## 3. Asset Transparency & Remaining Limitation

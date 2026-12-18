@@ -94,13 +94,13 @@ export function DesignBoardProvider({
   });
 
   useEffect(() => {
-    let token = localStorage.getItem("moonlight_board_token");
+    let token = localStorage.getItem("feray_board_token");
     if (!token || token.length < 8) {
       token = makeToken();
-      localStorage.setItem("moonlight_board_token", token);
+      localStorage.setItem("feray_board_token", token);
     }
 
-    const storedConsent = localStorage.getItem("moonlight_analytics_consent");
+    const storedConsent = localStorage.getItem("feray_analytics_consent");
     if (storedConsent === "granted") {
       setAnalyticsConsentState(true);
       setConsentBannerDismissed(true);
@@ -167,7 +167,7 @@ export function DesignBoardProvider({
     setAnalyticsConsentState(granted);
     setConsentBannerDismissed(true);
     localStorage.setItem(
-      "moonlight_analytics_consent",
+      "feray_analytics_consent",
       granted ? "granted" : "essential"
     );
   };

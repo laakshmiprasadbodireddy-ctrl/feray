@@ -4,25 +4,25 @@
   --font-cormorant: "Cormorant Garamond", "Playfair Display", Georgia, serif;
   --font-manrope: "Manrope", "Inter", system-ui, -apple-system, sans-serif;
   /* Visual System 2.0 */
-  --moonlight-canvas: #f7f4ee;
-  --moonlight-warm-stone: #e7ded0;
-  --moonlight-travertine: #d4c6b2;
-  --moonlight-walnut: #49382d;
-  --moonlight-champagne: #b49a78;
-  --moonlight-charcoal: #252522;
+  --feray-canvas: #f7f4ee;
+  --feray-warm-stone: #e7ded0;
+  --feray-travertine: #d4c6b2;
+  --feray-walnut: #49382d;
+  --feray-champagne: #b49a78;
+  --feray-charcoal: #252522;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--moonlight-canvas);
-    color: var(--moonlight-charcoal);
+    background-color: var(--feray-canvas);
+    color: var(--feray-charcoal);
   }
 
   body {
     font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
-    background-color: var(--moonlight-canvas);
-    color: var(--moonlight-charcoal);
+    background-color: var(--feray-canvas);
+    color: var(--feray-charcoal);
     overflow-x: hidden;
     line-height: 1.6;
   }
@@ -51,7 +51,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--moonlight-walnut);
+    outline: 2px solid var(--feray-walnut);
     outline-offset: 2px;
   }
 }
@@ -62,11 +62,11 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--moonlight-warm-stone);
+  background: var(--feray-warm-stone);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--moonlight-travertine);
+  background: var(--feray-travertine);
   border-radius: 9999px;
 }
 

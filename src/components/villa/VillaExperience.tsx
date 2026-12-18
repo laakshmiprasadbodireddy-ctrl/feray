@@ -997,7 +997,7 @@ export function VillaExperience({
               )
             }
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] tracking-[0.12em] uppercase text-[#E7DED0] hover:text-[#F7F4EE] transition-colors"
-            title="Cycle Moonlight / Evening / Day Lighting"
+            title="Cycle Feray Night / Evening / Day Lighting"
           >
             {lightingMode === "night" ? (
               <>

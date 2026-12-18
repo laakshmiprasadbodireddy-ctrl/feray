@@ -14,7 +14,7 @@
   - Twilight Arrival Hero (`Beyond Interiors. Into Living.`) with `Explore the Villa` sequence and `Skip Sequence` option
   - Animated sliding slatted entrance gate + 4.6m-tall walnut pivot door (click in 3D or toggle via toolbar)
   - 10 navigable spatial zones across Exterior, Ground Floor (Foyer, Living, Kitchen, Dining, Study, Pool Deck), and First Floor (Mezzanine, Master Suite, Cantilevered Terrace)
-  - Day / Moonlight Night lighting mode toggle
+  - Day / Evening / Feray Night lighting mode toggle
   - 8 clickable 3D furniture & architectural hotspots with bespoke specifications + `"Request Similar Design"` enquiry prefill
   - Standard HQ / Lite 3D performance mode + Fullscreen + WebGL fallback
 - **Hybrid Business Pages:**

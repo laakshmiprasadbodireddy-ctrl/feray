@@ -1178,7 +1178,7 @@ async function main() {
   // 7. Seed Projects + ProjectImages
   const projects = [
     {
-      slug: "moonlight-flagship-villa",
+      slug: "feray-flagship-villa",
       title: "Feray Interiors Villa — Concept Showcase",
       category: "Villa",
       location: "Architectural Concept Residence (Template)",

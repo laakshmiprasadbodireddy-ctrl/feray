@@ -7,7 +7,7 @@
 - **Kitchen Circulation:** `2.4m` clear aisle between the Waterfall Island (`Z = -6.5`) and Rear Tall Pantry (`Z = -8.84`), and `2.5m` clearance to the East Return Counter (`X = 11.2`).
 
 ## 2. Lighting & Material Realism
-- **Three Lighting Modes:** Smooth shader & light interpolation across **Moonlight Night** (`#0B1222` sky + `2700K` warm interiors), **Golden Evening** (`#D49876` sunset horizon), and **Architectural Day** (`2.35` directional sunlight).
+- **Three Lighting Modes:** Smooth shader & light interpolation across **Feray Night** (`#0B1222` sky + `2700K` warm interiors), **Golden Evening** (`#D49876` sunset horizon), and **Architectural Day** (`2.35` directional sunlight).
 - **Room-Level Switching:** Clicking the toolbar Lightbulb button or any 3D wall switchboard toggles interior illumination between lit (`roomLightsOn = true`) and ambient unlit (`roomLightsOn = false`).
 - **Bump & Roughness Contrast:** Added bump maps (`travertineBump`, `walnutBump`), matte fabrics (`roughness: 0.9`), satin timber (`0.42`), polished marble (`0.18`), and brushed champagne brass (`metalness: 0.9, roughness: 0.25`).
 

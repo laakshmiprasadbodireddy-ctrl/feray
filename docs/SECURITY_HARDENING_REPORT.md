@@ -1,4 +1,4 @@
-# Security Hardening Report — The Moonlight Interiors
+# Security Hardening Report — Feray Interiors
 
 ## 1. Controls Implemented (`HQ-MI-002`)
 | Control | Implementation | Verification |

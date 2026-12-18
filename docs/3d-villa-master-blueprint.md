@@ -1,6 +1,6 @@
-# The Moonlight Interiors — 3D Villa Master Blueprint (v1.0)
+# Feray Interiors — 3D Villa Master Blueprint (v1.0)
 
-> **Brand:** The Moonlight Interiors  
+> **Brand:** Feray Interiors  
 > **Tagline:** *Where Every Space Finds Its Light.*  
 > **Creative Direction:** Warm Architectural Luxury  
 > **Coordinate Standard:** Right-handed Y-up, `1 unit = 1 meter`. Origin `(0, 0, 0)` at the center threshold of the Main Pivot Entrance Door.
@@ -111,7 +111,7 @@ flowchart TB
 
 ---
 
-## 6. Lighting Modes (Day vs. Moonlight Night)
+## 6. Lighting Modes (Day vs. Feray Night)
 
-- **Moonlight Night Mode (Default Arrival):** Deep twilight indigo zenith (`#0E1420`) grading to warm dusk horizon (`#3A3242`), soft cool moonlight directional fill (`#9EB6D8`, intensity `0.55`), and **warm 2700K architectural interior & soffit lights** (`#FFD39B`) glowing through floor-to-ceiling glazing, casting pools of light onto the travertine walkway and pool surface.
+- **Feray Night Mode (Default Arrival):** Deep twilight indigo zenith (`#0E1420`) grading to warm dusk horizon (`#3A3242`), soft cool feray directional fill (`#9EB6D8`, intensity `0.55`), and **warm 2700K architectural interior & soffit lights** (`#FFD39B`) glowing through floor-to-ceiling glazing, casting pools of light onto the travertine walkway and pool surface.
 - **Architectural Day Mode:** Crisp morning sky (`#DCE6F0`), warm natural sunlight (`#FFF5E6`, intensity `2.1`) casting clean geometric shadows through window mullions, with subtle interior task lighting accents.

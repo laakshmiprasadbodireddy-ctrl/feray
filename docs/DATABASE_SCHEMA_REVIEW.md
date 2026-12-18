@@ -1,4 +1,4 @@
-# Database Schema Review — The Moonlight Interiors
+# Database Schema Review — Feray Interiors
 
 ## 1. Dual-Schema Strategy (Dev SQLite + Production PostgreSQL)
 - **Local Dev & Automated Integration Tests:** `prisma/schema.prisma` (`provider = "sqlite"`) with versioned migrations in `prisma/migrations/20261129110523_init_normalized_architecture/migration.sql`.

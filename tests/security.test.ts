@@ -13,9 +13,9 @@ describe("Security & Cryptography", () => {
   });
 
   it("hashes and verifies passwords with Argon2id", async () => {
-    const hash = await hashPassword("Sup3rS3cure#Moonlight!");
+    const hash = await hashPassword("Sup3rS3cure#Feray!");
     expect(hash.startsWith("$argon2id$v=19$m=19456,t=2,p=1$")).toBe(true);
-    expect(await verifyPassword("Sup3rS3cure#Moonlight!", hash)).toBe(true);
+    expect(await verifyPassword("Sup3rS3cure#Feray!", hash)).toBe(true);
     expect(await verifyPassword("WrongPassword!", hash)).toBe(false);
   });
 

@@ -47,7 +47,7 @@ export function getClientIp(req: Request): string {
 }
 
 export function hashIp(ip: string): string {
-  const salt = process.env.AUTH_SECRET || "moonlight-ip-salt";
+  const salt = process.env.AUTH_SECRET || "feray-ip-salt";
   return crypto.createHmac("sha256", salt).update(ip).digest("hex").slice(0, 24);
 }
 
