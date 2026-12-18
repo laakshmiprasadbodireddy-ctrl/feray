@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+:root {
+  --font-cormorant: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-manrope: "Manrope", "Inter", system-ui, -apple-system, sans-serif;
+  /* Visual System 2.0 */
+  --moonlight-canvas: #f7f4ee;
+  --moonlight-warm-stone: #e7ded0;
+  --moonlight-travertine: #d4c6b2;
+  --moonlight-walnut: #49382d;
+  --moonlight-champagne: #b49a78;
+  --moonlight-charcoal: #252522;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--moonlight-canvas);
+    color: var(--moonlight-charcoal);
+  }
+
+  body {
+    font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+    background-color: var(--moonlight-canvas);
+    color: var(--moonlight-charcoal);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-editorial {
+    font-family: var(--font-cormorant), Georgia, serif;
+    letter-spacing: -0.01em;
+  }
+
+  h1 {
+    font-size: clamp(2.25rem, 4.4vw, 4rem);
+    line-height: 1.06;
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
+    line-height: 1.15;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--moonlight-walnut);
+    outline-offset: 2px;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--moonlight-warm-stone);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--moonlight-travertine);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

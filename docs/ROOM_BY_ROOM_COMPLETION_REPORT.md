@@ -1,0 +1,13 @@
+# Room-by-Room Completion Report (`HQ-MI-003`)
+
+| Room | Mandatory Scope Met | Interactive Hotspots & Controls | Known Gaps / Future Photorealistic Upgrade |
+| :--- | :--- | :--- | :--- |
+| **Exterior Arrival & Pool** | Dual-leaf launch gate, travertine walkway, pool + coping + loungers + umbrella + outdoor shower, gate intercom/number plate | Auto-opening left/right launch animation + manual gate click/toggle | Replace stylized conifer/olive trees with high-detail botanical GLBs |
+| **Double-Height Foyer** | 4.6m pivot door, floating walnut stairs, chandelier, console, backlit mirror, armchairs, sconces, switchboard, rug, plant | Pivot door toggle, staircase click-to-ascend, hotspot | Add bespoke sculpted marble bust GLB on console |
+| **Living Great Room** | Sectional, pillows, accent chair, coffee tables, books, floor lamp, TV + soundbar + speakers, credenza, curtains, plant, switchboard | Sofa & fireplace hotspots, room light toggle via switchboard | Add soft-body cloth draping for throw blanket |
+| **Formal Dining** | Marble table, 6 chairs, runner, 6 place settings, centerpiece, illuminated crockery vitrine, sideboard, pendant | Integrated dining view | Fine-detail stemmed glassware GLBs |
+| **Modular Kitchen** | Waterfall island + hob + pot/pan + chimney hood + 4 barstools, L-return + double sink + spray faucet + dishwasher + coffee/kettle/toaster, tall fridge + oven/microwave wall + upper glass cupboards + switchboard | Countertop (`Calacatta`/`Quartz`/`Granite`), Cabinetry (`Walnut`/`Ivory`/`Charcoal`), Flooring (`Travertine`/`Marble`/`Oak`) | Internal pull-out drawer animation on click |
+| **Executive Study** | Walnut desk, monitor/laptop/keyboard, leather chair, closed cupboards + backlit shelves, ceiling fan, curtains, AC grille, switchboard | Library & desk hotspot, room lights switchboard | Additional framed architectural elevation art |
+| **Guest Suite & Bath** | Queen bed, pillows, lamps, wardrobe, desk, ceiling fan, en-suite shower + rain head + WC + vanity + mirror + switchboard | Dedicated `Guest Suite & Bath` camera waypoint | Dedicated guest hotspot record in DB seed |
+| **Mezzanine & Terrace** | Sectional, TV, credenza, ceiling fan, sky terrace lounge chairs, planter, frameless glass balustrades | Staircase & mezzanine floor switcher | Add slatted timber pergola canopy overhead |
+| **Master Suite, Wardrobe & Spa** | King bed, throw, bench, nightstands/lamps, TV, dressing table, 4-bay glass wardrobe w/ garments & shoe shelves, dressing island, spa bath w/ tub, rain shower, WC, double vanity, curtains, fan | Master suite hotspot + room light switchboard | Add sliding wardrobe door animation |

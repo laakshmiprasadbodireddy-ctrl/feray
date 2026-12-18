@@ -1,0 +1,475 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Local development & automated tests use SQLite (`DATABASE_URL`).
+// Production uses PostgreSQL (see `prisma/schema.postgresql.prisma`).
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String     @id @default(uuid())
+  email               String     @unique
+  name                String
+  role                String     @default("SALES_TEAM") // SUPER_ADMIN | CONTENT_MANAGER | SALES_TEAM
+  passwordHash        String
+  failedLoginAttempts Int        @default(0)
+  lockedUntil         DateTime?
+  mfaEnabled          Boolean    @default(false)
+  mfaSecret           String?
+  isActive            Boolean    @default(true)
+  deletedAt           DateTime?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  sessions            Session[]
+  auditLogs           AuditLog[]
+  assignedCustomers   Customer[] @relation("CustomerAssignee")
+  assignedEnquiries   Enquiry[]  @relation("EnquiryAssignee")
+
+  @@index([role, isActive])
+}
+
+model RolePermission {
+  id          String   @id @default(uuid())
+  role        String
+  permission  String
+  description String   @default("")
+  createdAt   DateTime @default(now())
+
+  @@unique([role, permission])
+  @@index([role])
+}
+
+model Session {
+  id         String    @id @default(uuid())
+  tokenHash  String    @unique
+  userId     String
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  ipAddress  String    @default("")
+  userAgent  String    @default("")
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model Customer {
+  id              String          @id @default(uuid())
+  name            String
+  phone           String
+  email           String          @default("")
+  city            String          @default("")
+  propertyType    String          @default("Residential")
+  areaSqFt        Int?
+  preferredStyle  String          @default("Warm Architectural Luxury")
+  leadSource      String          @default("website")
+  assignedStaffId String?
+  deletedAt       DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  assignedStaff   User?           @relation("CustomerAssignee", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  enquiries       Enquiry[]
+  consultations   Consultation[]
+  consents        ConsentRecord[]
+  siteVisits      SiteVisit[]
+  quotes          Quote[]
+
+  @@index([phone])
+  @@index([email])
+  @@index([assignedStaffId])
+}
+
+model ConsentRecord {
+  id               String    @id @default(uuid())
+  customerId       String
+  enquiryConsent   Boolean   @default(true)
+  marketingConsent Boolean   @default(false)
+  policyVersion    String    @default("v1.0")
+  ipHash           String    @default("")
+  grantedAt        DateTime  @default(now())
+  revokedAt        DateTime?
+  customer         Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, grantedAt])
+}
+
+model Enquiry {
+  id              String       @id @default(uuid())
+  referenceCode   String       @unique
+  customerId      String?
+  assignedToId    String?
+  savedDesignId   String?
+  fullName        String
+  phone           String
+  email           String       @default("")
+  projectType     String
+  location        String       @default("")
+  areaSqFt        String       @default("")
+  areaNumeric     Int?
+  budgetRange     String
+  preferredStyle  String       @default("Warm Architectural Luxury")
+  roomInterest    String       @default("General")
+  notes           String
+  status          String       @default("NEW")
+  followUpNotes   String       @default("")
+  source          String       @default("website")
+  isDuplicate     Boolean      @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  customer        Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  assignedTo      User?        @relation("EnquiryAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  savedDesign     SavedDesign? @relation(fields: [savedDesignId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([customerId])
+  @@index([assignedToId])
+}
+
+model Consultation {
+  id            String       @id @default(uuid())
+  referenceCode String       @unique
+  customerId    String?
+  savedDesignId String?
+  fullName      String
+  phone         String
+  email         String
+  preferredDate String
+  preferredSlot String
+  propertyType  String
+  location      String
+  notes         String       @default("")
+  status        String       @default("PENDING")
+  deletedAt     DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  customer      Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  savedDesign   SavedDesign? @relation(fields: [savedDesignId], references: [id], onDelete: SetNull)
+
+  @@index([status, preferredDate])
+  @@index([customerId])
+}
+
+model Project {
+  id          String         @id @default(uuid())
+  slug        String         @unique
+  title       String
+  category    String
+  location    String
+  areaSqFt    Int
+  scope       String
+  summary     String
+  heroImage   String
+  beforeImage String
+  afterImage  String
+  status      String         @default("PUBLISHED")
+  featured    Boolean        @default(false)
+  sortOrder   Int            @default(0)
+  deletedAt   DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  images      ProjectImage[]
+
+  @@index([status, featured, sortOrder])
+}
+
+model ProjectImage {
+  id        String   @id @default(uuid())
+  projectId String
+  url       String
+  caption   String   @default("")
+  kind      String   @default("GALLERY") // HERO | BEFORE | AFTER | GALLERY | FLOORPLAN
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, sortOrder])
+}
+
+model Service {
+  id           String   @id @default(uuid())
+  slug         String   @unique
+  title        String
+  subtitle     String
+  summary      String
+  deliverables String
+  roomLink     String   @default("living")
+  sortOrder    Int      @default(0)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model TeamMember {
+  id             String   @id @default(uuid())
+  name           String
+  role           String
+  responsibility String
+  bio            String
+  imageUrl       String
+  isPlaceholder  Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+}
+
+model Testimonial {
+  id           String   @id @default(uuid())
+  clientName   String
+  projectTitle String
+  location     String
+  quote        String
+  rating       Int      @default(5)
+  approved     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
+
+model DesignCollection {
+  id            String   @id @default(uuid())
+  slug          String   @unique
+  name          String
+  subtitle      String
+  paletteJson   String
+  materialsJson String
+  description   String
+  imageUrl      String
+  sortOrder     Int      @default(0)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Material {
+  id             String         @id @default(uuid())
+  code           String         @unique
+  name           String
+  category       String         // Flooring | Wall Finish | Countertop | Kitchen | Wardrobe | Ceiling | Decorative Panel
+  materialType   String
+  colour         String
+  finish         String
+  textureHex     String         @default("#D4C6B2")
+  manufacturer   String         @default("")
+  supplier       String         @default("")
+  unit           String         @default("sq. ft.")
+  unitPriceMinor Int            @default(0) // Minor currency units (integer), never float
+  currency       String         @default("INR")
+  availability   String         @default("In Stock")
+  maintenance    String         @default("")
+  warranty       String         @default("")
+  imageUrl       String         @default("")
+  specDocUrl     String         @default("")
+  active         Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  furniture      Furniture[]
+  hotspots       VillaHotspot[]
+
+  @@index([category, active])
+}
+
+model Furniture {
+  id             String         @id @default(uuid())
+  code           String         @unique
+  name           String
+  category       String
+  style          String
+  dimensions     String
+  description    String
+  customizable   String
+  basePriceMinor Int            @default(0)
+  currency       String         @default("INR")
+  materialId     String?
+  imageUrl       String         @default("")
+  active         Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  primaryMaterial Material?     @relation(fields: [materialId], references: [id], onDelete: SetNull)
+  hotspots       VillaHotspot[]
+
+  @@index([category, active])
+}
+
+model Scene {
+  id            String         @id @default(uuid())
+  slug          String         @unique
+  name          String
+  floor         String         // exterior | ground | first
+  floorLabel    String
+  sectionLabel  String
+  sectionHref   String
+  dimensions    String
+  tagline       String
+  description   String
+  cameraPosJson String
+  targetJson    String
+  fov           Int            @default(48)
+  sortOrder     Int            @default(0)
+  assets        SceneAsset[]
+  hotspots      VillaHotspot[]
+}
+
+model SceneAsset {
+  id         String   @id @default(uuid())
+  sceneId    String
+  name       String
+  assetType  String   @default("PROCEDURAL_PROXY") // PROCEDURAL_PROXY | GLB | TEXTURE
+  url        String   @default("")
+  lodLevel   String   @default("HIGH")
+  byteSize   Int      @default(0)
+  createdAt  DateTime @default(now())
+  scene      Scene    @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+
+  @@index([sceneId])
+}
+
+model VillaHotspot {
+  id           String     @id @default(uuid())
+  slug         String     @unique
+  roomId       String
+  sceneId      String?
+  furnitureId  String?
+  materialId   String?
+  title        String
+  category     String
+  style        String
+  material     String
+  finish       String
+  dimensions   String
+  customizable String
+  description  String
+  positionX    Float
+  positionY    Float
+  positionZ    Float
+  active       Boolean    @default(true)
+  scene        Scene?     @relation(fields: [sceneId], references: [id], onDelete: SetNull)
+  furniture    Furniture? @relation(fields: [furnitureId], references: [id], onDelete: SetNull)
+  catalogueMat Material?  @relation(fields: [materialId], references: [id], onDelete: SetNull)
+
+  @@index([roomId, active])
+}
+
+model SavedDesign {
+  id              String         @id @default(uuid())
+  boardToken      String         @unique
+  roomsJson       String         @default("[]")
+  hotspotsJson    String         @default("[]")
+  materialsJson   String         @default("[]")
+  collectionsJson String         @default("[]")
+  customizerJson  String         @default("{}")
+  notes           String         @default("")
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  enquiries       Enquiry[]
+  consultations   Consultation[]
+}
+
+model Notification {
+  id          String    @id @default(uuid())
+  channel     String    // EMAIL | WHATSAPP | INTERNAL
+  recipient   String
+  template    String
+  payloadJson String
+  status      String    @default("QUEUED") // QUEUED | SENT | FAILED | SKIPPED_TEST
+  attempts    Int       @default(0)
+  lastError   String    @default("")
+  createdAt   DateTime  @default(now())
+  sentAt      DateTime?
+
+  @@index([status, createdAt])
+}
+
+model AnalyticsEvent {
+  id             String   @id @default(uuid())
+  eventName      String
+  sessionHash    String   @default("")
+  roomId         String   @default("")
+  metadataJson   String   @default("{}")
+  consentGranted Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  @@index([eventName, createdAt])
+}
+
+// ---- P2 Operational Expansion Models ----
+
+model SiteVisit {
+  id           String   @id @default(uuid())
+  customerId   String
+  visitDate    DateTime
+  measurements String   @default("")
+  notes        String   @default("")
+  status       String   @default("SCHEDULED")
+  createdAt    DateTime @default(now())
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, visitDate])
+}
+
+model Quote {
+  id            String             @id @default(uuid())
+  quoteCode     String             @unique
+  customerId    String
+  version       Int                @default(1)
+  subtotalMinor Int                @default(0)
+  taxMinor      Int                @default(0)
+  totalMinor    Int                @default(0)
+  currency      String             @default("INR")
+  status        String             @default("DRAFT") // DRAFT | SENT | APPROVED | REJECTED
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  customer      Customer           @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  items         QuoteItem[]
+  milestones    ProjectMilestone[]
+
+  @@index([customerId, status])
+}
+
+model QuoteItem {
+  id             String @id @default(uuid())
+  quoteId        String
+  title          String
+  quantity       Int    @default(1)
+  unitPriceMinor Int    @default(0)
+  lineTotalMinor Int    @default(0)
+  quote          Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  @@index([quoteId])
+}
+
+model ProjectMilestone {
+  id          String    @id @default(uuid())
+  quoteId     String
+  title       String
+  stage       String
+  dueDate     DateTime?
+  completedAt DateTime?
+  status      String    @default("PENDING")
+  quote       Quote     @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  @@index([quoteId, status])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  userEmail  String
+  action     String
+  entityType String
+  entityId   String
+  details    String   @default("")
+  ipAddress  String   @default("")
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, createdAt])
+  @@index([userId])
+}
