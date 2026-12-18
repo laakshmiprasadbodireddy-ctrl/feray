@@ -47,13 +47,6 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
             <span className="font-editorial text-lg sm:text-xl tracking-[0.12em] uppercase block">
               Feray Interiors
             </span>
-            <span
-              className={`text-[10px] tracking-[0.22em] uppercase block ${
-                overlay ? "text-[#D4C6B2]" : "text-[#49382D]/80"
-              }`}
-            >
-              Architectural Studio
-            </span>
           </div>
         </Link>
 

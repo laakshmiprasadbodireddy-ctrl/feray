@@ -367,7 +367,7 @@ function EnquiryModalShell({
                   rows={3}
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  placeholder="Tell us about your property, timeline, and aesthetic vision..."
+                  placeholder="Tell us about your property, room scope, and aesthetic vision..."
                   className="w-full bg-[#E7DED0]/45 border border-[#D4C6B2] px-3.5 py-2.5 text-sm"
                 />
               </div>

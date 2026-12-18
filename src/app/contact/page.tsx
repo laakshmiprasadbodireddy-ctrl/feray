@@ -40,7 +40,7 @@ export default async function ContactPage() {
         </h1>
         <p className="text-base text-[#49382D]/85 mt-3 max-w-2xl">
           Book a one-on-one studio or virtual consultation to review floor
-          plans, natural material samples, and turnkey timelines.
+          plans, natural material samples, and project execution scope.
         </p>
 
         <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -124,7 +124,7 @@ export default async function ContactPage() {
 
               <a
                 href={`https://wa.me/${whatsappNum}?text=${encodeURIComponent(
-                  "Hello Feray Interiors, I would like to discuss an interior architecture project."
+                  "Hello Feray Interiors, I would like to discuss an interior design project."
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -133,6 +133,46 @@ export default async function ContactPage() {
                 <MessageCircle className="w-4 h-4" />
                 Connect on WhatsApp
               </a>
+
+              <div className="pt-4 border-t border-[#49382D]">
+                <span className="block text-[11px] uppercase tracking-wider text-[#B49A78] mb-2.5">
+                  Official Social Channels
+                </span>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <a
+                    href="https://www.instagram.com/ferayinteriors?avpt=NTN1d3J3NTh1bHBx"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border border-[#49382D] px-3 py-2 text-[#E7DED0] hover:border-[#B49A78] hover:text-[#FAF8F4] text-center transition-colors"
+                  >
+                    Instagram
+                  </a>
+                  <a
+                    href="https://www.facebook.com/FerayInteriors"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border border-[#49382D] px-3 py-2 text-[#E7DED0] hover:border-[#B49A78] hover:text-[#FAF8F4] text-center transition-colors"
+                  >
+                    Facebook
+                  </a>
+                  <a
+                    href="https://www.youtube.com/@ferayinteriors"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border border-[#49382D] px-3 py-2 text-[#E7DED0] hover:border-[#B49A78] hover:text-[#FAF8F4] text-center transition-colors"
+                  >
+                    YouTube
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/company/ferayinteriors/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border border-[#49382D] px-3 py-2 text-[#E7DED0] hover:border-[#B49A78] hover:text-[#FAF8F4] text-center transition-colors"
+                  >
+                    LinkedIn
+                  </a>
+                </div>
+              </div>
             </div>
 
             <div className="border border-[#D4C6B2] bg-[#EDE5D8]/50 p-6">
