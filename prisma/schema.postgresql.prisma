@@ -2,8 +2,7 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// Production PostgreSQL schema mirror.
-// Deploy with: `npx prisma migrate deploy --schema=prisma/schema.postgresql.prisma`
+// Client schema for the hosted PostgreSQL database. Netlify applies the Drizzle migrations.
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")

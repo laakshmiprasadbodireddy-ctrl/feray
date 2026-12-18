@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
+import { managedDatabase, prisma } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { checkRateLimit, getClientIp, verifyRequestOrigin } from "@/lib/security";
 
@@ -15,6 +15,10 @@ const setupSchema = z.object({
  * Permanently refuses requests once any User exists or if ADMIN_SETUP_TOKEN is not configured.
  */
 export async function POST(req: Request) {
+  if (managedDatabase || process.env.NETLIFY === "true") {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   if (!verifyRequestOrigin(req)) {
     return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   }
