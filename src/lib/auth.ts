@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { argon2idAsync } from "@noble/hashes/argon2.js";
-import { prisma } from "@/lib/db";
+import { managedDatabase, prisma } from "@/lib/db";
 
 export type AdminRole = "SUPER_ADMIN" | "CONTENT_MANAGER" | "SALES_TEAM";
 
@@ -153,7 +153,7 @@ export async function createServerSession(
   // Always secure in production unless explicit local HTTP override is enabled in .env
   const secureCookie =
     process.env.NODE_ENV === "production" &&
-    process.env.ALLOW_INSECURE_LOCAL_COOKIES !== "true";
+    (managedDatabase !== null || process.env.ALLOW_INSECURE_LOCAL_COOKIES !== "true");
 
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, rawToken, {

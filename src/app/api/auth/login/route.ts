@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { provisionInitialAdmin } from "@/lib/admin-bootstrap";
 import {
   createServerSession,
   revokeCurrentSession,
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
       totpCode?: string;
     };
 
-    if (!email || !password) {
+    if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password || password.length > 128) {
       return NextResponse.json(
         { error: "Email and password are required" },
         { status: 400 }
@@ -50,9 +51,10 @@ export async function POST(req: Request) {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const user = await prisma.user.findUnique({
+    const existingUser = await prisma.user.findUnique({
       where: { email: normalizedEmail },
     });
+    const user = existingUser ?? await provisionInitialAdmin(normalizedEmail, password, ip);
 
     if (!user || !user.isActive || user.deletedAt !== null) {
       return NextResponse.json(
