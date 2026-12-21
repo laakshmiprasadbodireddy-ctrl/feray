@@ -1,11 +1,9 @@
 import React from "react";
 import { Phone, Mail, MapPin, MessageCircle, Clock } from "lucide-react";
-import { prisma } from "@/lib/db";
+import { STATIC_STUDIO_SETTINGS } from "@/lib/static-catalog";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ConsultationForm } from "@/components/ConsultationForm";
-
-export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Contact & Book Consultation",
@@ -13,11 +11,8 @@ export const metadata = {
     "Schedule an interior architecture consultation, send a project brief, or connect with Feray Interiors via WhatsApp.",
 };
 
-export default async function ContactPage() {
-  const settingsRows = await prisma.siteSetting.findMany();
-  const settings = Object.fromEntries(
-    settingsRows.map((s) => [s.key, s.value])
-  );
+export default function ContactPage() {
+  const settings = STATIC_STUDIO_SETTINGS;
 
   const whatsappNum = (settings.whatsapp || "+918618369768").replace(
     /[^0-9]/g,

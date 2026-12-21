@@ -1,7 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calendar, CheckCircle2, ArrowRight, BellRing, FileSpreadsheet } from "lucide-react";
+import { Calendar, CheckCircle2, ArrowRight, FileSpreadsheet, Mail } from "lucide-react";
+import {
+  generateClientRefCode,
+  submitLeadDirectToGoogleSheets,
+} from "@/lib/sheets-submit";
 
 const TIME_SLOTS = [
   "10:30 AM – 11:30 AM",
@@ -13,15 +17,10 @@ const TIME_SLOTS = [
 export function ConsultationForm() {
   const [submitting, setSubmitting] = useState(false);
   const [refCode, setRefCode] = useState<string | null>(null);
-  const [whatsappState, setWhatsappState] = useState<{
+  const [sheetsState, setSheetsState] = useState<{
     status: string;
-    provider?: string;
-    error?: string;
-  } | null>(null);
-  const [googleFormState, setGoogleFormState] = useState<{
-    status: string;
-    prefilledUrl?: string;
-    error?: string;
+    channelUsed?: string;
+    prefilledFormUrl?: string;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,22 +37,29 @@ export function ConsultationForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.fullName.trim() || !form.phone.trim() || !form.email.trim() || !form.location.trim()) {
+      setError("Please fill all required fields.");
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch("/api/consultations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+      const code = generateClientRefCode("CON");
+      const res = await submitLeadDirectToGoogleSheets({
+        kind: "consultation",
+        referenceCode: code,
+        fullName: form.fullName.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        preferredDate: form.preferredDate,
+        preferredSlot: form.preferredSlot,
+        propertyType: form.propertyType,
+        location: form.location.trim(),
+        notes: form.notes.trim(),
+        source: "contact-consultation",
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Please verify your booking details.");
-        return;
-      }
-      setRefCode(data.referenceCode);
-      setWhatsappState(data.whatsappNotification || null);
-      setGoogleFormState(data.googleForm || null);
+      setRefCode(code);
+      setSheetsState(res);
     } catch {
       setError("Unable to submit booking right now.");
     } finally {
@@ -75,40 +81,42 @@ export function ConsultationForm() {
           </span>
         </p>
         <p className="text-xs text-[#49382D]/80 mt-3">
-          Your booking details have been saved in our studio CRM—our team will
-          confirm your slot directly.
+          Your booking details have been captured cleanly—no WhatsApp redirect required.
         </p>
         <div className="mt-4 space-y-2 border-t border-[#D4C6B2] pt-3 text-[11px] text-[#49382D]/90">
-          {googleFormState && (
+          {sheetsState && (
             <p className="flex items-center gap-1.5">
               <FileSpreadsheet className="w-3.5 h-3.5 text-[#49382D] shrink-0" />
               <span>
-                Google Forms Sync:{" "}
+                Google Sheets Sync:{" "}
                 <strong className="text-[#252522]">
-                  {googleFormState.status === "SENT"
-                    ? "Saved automatically to Google Forms."
-                    : googleFormState.status === "PENDING_CONFIG"
-                      ? "Saved in Studio CRM (set Google Form URL & entry IDs in CMS Settings to enable live form sync)."
-                      : googleFormState.status}
+                  {sheetsState.status === "SENT_TO_SHEETS"
+                    ? "Saved directly to Feray Interiors Google Sheets."
+                    : "Reference logged locally (connect NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL in Firebase Spark build env for automatic live Google Sheets rows)."}
                 </strong>
               </span>
             </p>
           )}
-          {whatsappState && (
-            <p className="flex items-center gap-1.5">
-              <BellRing className="w-3.5 h-3.5 text-[#49382D] shrink-0" />
-              <span>
-                Studio WhatsApp Alert (+91 86183 69768):{" "}
-                <strong className="text-[#252522]">
-                  {whatsappState.status === "SENT"
-                    ? `Dispatched automatically (${whatsappState.provider}).`
-                    : whatsappState.status === "PENDING_CONFIG"
-                      ? "Queued in CMS Alerts (add CallMeBot/Meta Cloud key in CMS Settings or env vars for instant mobile push)."
-                      : whatsappState.status}
-                </strong>
-              </span>
-            </p>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          {sheetsState?.prefilledFormUrl && (
+            <a
+              href={sheetsState.prefilledFormUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 border border-[#49382D] text-[#49382D] px-4 py-2 text-xs tracking-[0.14em] uppercase hover:bg-[#49382D] hover:text-[#FAF8F4]"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              Open Pre-Filled Google Form
+            </a>
           )}
+          <a
+            href={`mailto:studio@ferayinteriors.in?subject=${encodeURIComponent(`Consultation ${refCode} - ${form.fullName}`)}&body=${encodeURIComponent(`Ref: ${refCode}\nName: ${form.fullName}\nPhone: ${form.phone}\nEmail: ${form.email}\nDate: ${form.preferredDate} ${form.preferredSlot}\nLocation: ${form.location}\nProperty: ${form.propertyType}\nNotes: ${form.notes}`)}`}
+            className="inline-flex items-center gap-1.5 border border-[#D4C6B2] bg-[#FAF8F4] text-[#252522] px-4 py-2 text-xs tracking-[0.14em] uppercase hover:border-[#49382D]"
+          >
+            <Mail className="w-3.5 h-3.5" />
+            Email Copy to Studio
+          </a>
         </div>
       </div>
     );
@@ -245,7 +253,7 @@ export function ConsultationForm() {
       </div>
 
       <p className="text-[11px] text-[#49382D]/80">
-        Your request is automatically saved to Feray Interiors&apos; Google Forms &amp; studio advisory alert queue upon submission—no WhatsApp redirect required.
+        Your request submits directly to Feray Interiors Google Sheets upon confirmation—no WhatsApp redirect required.
       </p>
 
       {error && (

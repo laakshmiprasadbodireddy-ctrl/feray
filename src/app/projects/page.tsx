@@ -1,11 +1,9 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { prisma } from "@/lib/db";
+import { STATIC_PROJECTS } from "@/lib/static-catalog";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-
-export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Portfolio & Completed Projects",
@@ -13,11 +11,8 @@ export const metadata = {
     "Browse residential, villa, turnkey, and commercial interior architecture case studies by Feray Interiors.",
 };
 
-export default async function ProjectsPage() {
-  const projects = await prisma.project.findMany({
-    where: { status: "PUBLISHED" },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-  });
+export default function ProjectsPage() {
+  const projects = STATIC_PROJECTS;
 
   return (
     <main className="min-h-screen bg-[#FAF8F4] text-[#252522]">

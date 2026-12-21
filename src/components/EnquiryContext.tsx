@@ -1,7 +1,11 @@
 "use client";
 
 import React, { createContext, useContext, useState } from "react";
-import { X, CheckCircle2, Sparkles, ArrowRight, BellRing, FileSpreadsheet } from "lucide-react";
+import { X, CheckCircle2, Sparkles, ArrowRight, FileSpreadsheet } from "lucide-react";
+import {
+  generateClientRefCode,
+  submitLeadDirectToGoogleSheets,
+} from "@/lib/sheets-submit";
 import {
   DesignBoardProvider,
   useDesignBoard,
@@ -51,8 +55,7 @@ function EnquiryModalShell({
   submitting,
   error,
   referenceCode,
-  whatsappState,
-  googleFormState,
+  sheetsState,
   onSubmit,
 }: {
   open: boolean;
@@ -77,8 +80,7 @@ function EnquiryModalShell({
   submitting: boolean;
   error: string | null;
   referenceCode: string | null;
-  whatsappState: { status: string; provider?: string } | null;
-  googleFormState: { status: string; prefilledUrl?: string } | null;
+  sheetsState: { status: string; prefilledFormUrl?: string } | null;
   onSubmit: (e: React.FormEvent) => void;
 }) {
   const { board, totalSavedCount } = useDesignBoard();
@@ -140,38 +142,32 @@ function EnquiryModalShell({
                     . Direct desk: +91 86183 69768 · studio@ferayinteriors.in · contact@ferayinteriors.in
                   </p>
                   <div className="mt-4 space-y-2 text-[11px] text-[#49382D]/90">
-                    {googleFormState && (
+                    {sheetsState && (
                       <p className="flex items-center gap-1.5">
                         <FileSpreadsheet className="w-3.5 h-3.5 text-[#49382D] shrink-0" />
                         <span>
-                          Google Forms Sync:{" "}
+                          Google Sheets Sync:{" "}
                           <strong className="text-[#252522]">
-                            {googleFormState.status === "SENT"
-                              ? "Saved automatically to Google Forms."
-                              : googleFormState.status === "PENDING_CONFIG"
-                                ? "Saved in Studio CRM (configure Google Form URL & entry IDs in CMS Settings)."
-                                : googleFormState.status}
-                          </strong>
-                        </span>
-                      </p>
-                    )}
-                    {whatsappState && (
-                      <p className="flex items-center gap-1.5">
-                        <BellRing className="w-3.5 h-3.5 text-[#49382D] shrink-0" />
-                        <span>
-                          Studio WhatsApp Alert (+91 86183 69768):{" "}
-                          <strong className="text-[#252522]">
-                            {whatsappState.status === "SENT"
-                              ? `Dispatched automatically (${whatsappState.provider}).`
-                              : whatsappState.status === "PENDING_CONFIG"
-                                ? "Queued in CMS Alerts (add CallMeBot/Meta Cloud key in CMS Settings or env vars)."
-                                : whatsappState.status}
+                            {sheetsState.status === "SENT_TO_SHEETS"
+                              ? "Saved directly to Feray Interiors Google Sheets."
+                              : "Request logged locally (configure NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL for automatic live Google Sheets rows)."}
                           </strong>
                         </span>
                       </p>
                     )}
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2.5">
+                    {sheetsState?.prefilledFormUrl && (
+                      <a
+                        href={sheetsState.prefilledFormUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 border border-[#49382D] text-[#49382D] px-4 py-2 text-xs tracking-[0.14em] uppercase hover:bg-[#49382D] hover:text-[#F7F4EE]"
+                      >
+                        <FileSpreadsheet className="w-3.5 h-3.5" />
+                        Open Pre-Filled Google Form
+                      </a>
+                    )}
                     <button
                       type="button"
                       onClick={() => setOpen(false)}
@@ -398,7 +394,7 @@ function EnquiryModalShell({
                   </span>
                 </label>
                 <p className="text-[11px] text-[#49382D]/80 pt-1">
-                  Automatically saved to Google Forms and queued for studio WhatsApp notification (+91 86183 69768) upon submit—no WhatsApp app redirect needed.
+                  Submitted directly to Feray Interiors Google Sheets—no WhatsApp redirect required.
                 </p>
               </div>
 
@@ -434,13 +430,9 @@ export function EnquiryProvider({ children }: { children: React.ReactNode }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [referenceCode, setReferenceCode] = useState<string | null>(null);
-  const [whatsappState, setWhatsappState] = useState<{
+  const [sheetsState, setSheetsState] = useState<{
     status: string;
-    provider?: string;
-  } | null>(null);
-  const [googleFormState, setGoogleFormState] = useState<{
-    status: string;
-    prefilledUrl?: string;
+    prefilledFormUrl?: string;
   } | null>(null);
 
   const [form, setForm] = useState({
@@ -466,8 +458,7 @@ export function EnquiryProvider({ children }: { children: React.ReactNode }) {
 
   const openEnquiry = (prefill?: EnquiryPrefill) => {
     setReferenceCode(null);
-    setWhatsappState(null);
-    setGoogleFormState(null);
+    setSheetsState(null);
     setError(null);
     setForm((prev) => ({
       ...prev,
@@ -497,27 +488,39 @@ export function EnquiryProvider({ children }: { children: React.ReactNode }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (form.websiteUrl) return;
+    if (!form.fullName.trim() || !form.phone.trim() || !form.notes.trim()) {
+      setError("Please fill all required fields.");
+      return;
+    }
     setSubmitting(true);
     setError(null);
 
     try {
-      const savedDesignToken =
+      const code = generateClientRefCode("MLI");
+      const boardSummary =
         typeof window !== "undefined"
-          ? localStorage.getItem("feray_board_token") || ""
+          ? window.localStorage.getItem("feray_design_board_v1") || ""
           : "";
-      const res = await fetch("/api/enquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, savedDesignToken }),
+      const res = await submitLeadDirectToGoogleSheets({
+        kind: "enquiry",
+        referenceCode: code,
+        fullName: form.fullName.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        propertyType: form.projectType,
+        location: form.location.trim(),
+        areaSqFt: form.areaSqFt.trim(),
+        budgetRange: form.budgetRange,
+        preferredStyle: form.preferredStyle,
+        roomInterest: form.roomInterest,
+        notes: form.notes.trim(),
+        marketingConsent: form.marketingConsent,
+        source: form.source,
+        designBoardSummary: boardSummary ? `Board attached` : undefined,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Please check your enquiry details.");
-        return;
-      }
-      setReferenceCode(data.referenceCode);
-      setWhatsappState(data.whatsappNotification || null);
-      setGoogleFormState(data.googleForm || null);
+      setReferenceCode(code);
+      setSheetsState(res);
       setForm({
         fullName: "",
         phone: "",
@@ -553,8 +556,7 @@ export function EnquiryProvider({ children }: { children: React.ReactNode }) {
           submitting={submitting}
           error={error}
           referenceCode={referenceCode}
-          whatsappState={whatsappState}
-          googleFormState={googleFormState}
+          sheetsState={sheetsState}
           onSubmit={handleSubmit}
         />
       </EnquiryContext.Provider>

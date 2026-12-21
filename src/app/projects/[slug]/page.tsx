@@ -2,12 +2,14 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { prisma } from "@/lib/db";
+import { STATIC_PROJECTS } from "@/lib/static-catalog";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 
-export const dynamic = "force-dynamic";
+export function generateStaticParams() {
+  return STATIC_PROJECTS.map((p) => ({ slug: p.slug }));
+}
 
 export default async function ProjectDetailPage({
   params,
@@ -15,7 +17,7 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await prisma.project.findUnique({ where: { slug } });
+  const project = STATIC_PROJECTS.find((p) => p.slug === slug);
   if (!project) notFound();
 
   return (

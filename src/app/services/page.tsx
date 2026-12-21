@@ -1,12 +1,10 @@
 import React from "react";
 import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
-import { prisma } from "@/lib/db";
+import { STATIC_SERVICES } from "@/lib/static-catalog";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { BudgetEstimator } from "@/components/BudgetEstimator";
-
-export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Services & Turnkey Execution",
@@ -14,11 +12,8 @@ export const metadata = {
     "Explore turnkey residential interiors, architectural modular kitchens, lighting systems, and bespoke furniture fabrication.",
 };
 
-export default async function ServicesPage() {
-  const services = await prisma.service.findMany({
-    where: { active: true },
-    orderBy: { sortOrder: "asc" },
-  });
+export default function ServicesPage() {
+  const services = STATIC_SERVICES;
 
   return (
     <main className="min-h-screen bg-[#FAF8F4] text-[#252522]">

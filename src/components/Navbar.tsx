@@ -88,17 +88,6 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
             Board ({totalSavedCount})
           </button>
 
-          <Link
-            href="/admin"
-            className={`text-[11px] tracking-[0.14em] uppercase px-3 py-2 border transition-colors whitespace-nowrap ${
-              overlay
-                ? "border-[#F7F4EE]/25 text-[#F7F4EE]/80 hover:border-[#B49A78]"
-                : "border-[#D4C6B2] text-[#49382D] hover:border-[#49382D]"
-            }`}
-          >
-            CMS
-          </Link>
-
           <button
             type="button"
             onClick={() =>

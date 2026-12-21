@@ -1,6 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import {
+  generateClientRefCode,
+  submitLeadDirectToGoogleSheets,
+} from "@/lib/sheets-submit";
 
 export function PrivacyDeletionForm() {
   const [referenceCode, setReferenceCode] = useState("");
@@ -13,19 +17,25 @@ export function PrivacyDeletionForm() {
     setStatus(null);
     setError(null);
 
-    const res = await fetch("/api/privacy/delete-request", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ referenceCode, phoneOrEmail }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      setError(json.error || "Unable to verify deletion request.");
-      return;
+    try {
+      const reqCode = generateClientRefCode("DEL");
+      await submitLeadDirectToGoogleSheets({
+        kind: "privacy_request",
+        referenceCode: reqCode,
+        fullName: "Privacy Deletion Request",
+        phone: phoneOrEmail.includes("@") ? "" : phoneOrEmail,
+        email: phoneOrEmail.includes("@") ? phoneOrEmail : "",
+        notes: `Requested deletion for Ref: ${referenceCode}`,
+        source: "privacy-page",
+      });
+      setStatus(
+        `Deletion request logged (${reqCode}) for reference ${referenceCode}. Our studio team will confirm completion via ${phoneOrEmail}.`
+      );
+      setReferenceCode("");
+      setPhoneOrEmail("");
+    } catch {
+      setError("Unable to submit deletion request right now.");
     }
-    setStatus(json.message);
-    setReferenceCode("");
-    setPhoneOrEmail("");
   }
 
   return (

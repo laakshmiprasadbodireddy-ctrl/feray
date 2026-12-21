@@ -53,7 +53,11 @@ import { VillaFurniture } from "./VillaFurniture";
 import { WeatherEnvironment } from "./WeatherEnvironment";
 import { ExteriorParkLandscape } from "./ExteriorParkLandscape";
 import { CameraRig, type WalkInputState } from "./CameraRig";
-import type { WeatherCondition, WeatherResponsePayload } from "@/lib/weather";
+import {
+  resolveSeasonAndWeather,
+  type WeatherCondition,
+  type WeatherResponsePayload,
+} from "@/lib/weather";
 
 interface NavigationSnapshot {
   roomId: RoomId;
@@ -345,18 +349,63 @@ export function VillaExperience({
   useEffect(() => {
     let active = true;
     const fetchWeather = async (coords?: { lat: number; lon: number }) => {
+      const lat = coords?.lat ?? 12.9716;
+      const lon = coords?.lon ?? 77.5946;
+      const city = coords ? "Live Location" : "Bengaluru";
+      const country = "India";
       try {
-        const qs = coords
-          ? `?lat=${coords.lat.toFixed(4)}&lon=${coords.lon.toFixed(4)}`
-          : "";
-        const res = await fetch(`/api/weather${qs}`);
-        if (!res.ok) return;
-        const json = (await res.json()) as WeatherResponsePayload;
-        if (active && json?.condition) {
-          setAutoWeather(json);
+        const res = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(
+            4
+          )}&longitude=${lon.toFixed(4)}&current=temperature_2m,precipitation,weather_code`
+        );
+        if (res.ok) {
+          const om = await res.json();
+          const current = om?.current;
+          const tempC =
+            typeof current?.temperature_2m === "number"
+              ? current.temperature_2m
+              : null;
+          const resolved = resolveSeasonAndWeather({
+            latitude: lat,
+            longitude: lon,
+            wmoCode:
+              typeof current?.weather_code === "number"
+                ? current.weather_code
+                : undefined,
+            temperatureC: tempC,
+            precipitationMm:
+              typeof current?.precipitation === "number"
+                ? current.precipitation
+                : undefined,
+          });
+          if (active) {
+            setAutoWeather({
+              ...resolved,
+              city,
+              country,
+              temperatureC: tempC,
+              latitude: lat,
+              longitude: lon,
+              source: "live-open-meteo",
+            });
+          }
+          return;
         }
       } catch {
-        // Offline / fallback handled gracefully
+        // Fallback to pure local seasonal detection
+      }
+      if (active) {
+        const fallback = resolveSeasonAndWeather({ latitude: lat, longitude: lon });
+        setAutoWeather({
+          ...fallback,
+          city,
+          country,
+          temperatureC: null,
+          latitude: lat,
+          longitude: lon,
+          source: "seasonal-fallback",
+        });
       }
     };
 

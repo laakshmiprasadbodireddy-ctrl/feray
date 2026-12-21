@@ -113,35 +113,39 @@ export function DesignBoardProvider({
 
     setBoard((prev) => ({ ...prev, boardToken: token! }));
 
-    fetch(`/api/design-board?token=${encodeURIComponent(token)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data?.board) {
+    try {
+      const savedRaw = localStorage.getItem("feray_design_board_v1");
+      if (savedRaw) {
+        const parsed = JSON.parse(savedRaw);
+        if (parsed && typeof parsed === "object") {
           setBoard({
-            boardToken: data.board.boardToken,
-            rooms: data.board.rooms || [],
-            hotspots: data.board.hotspots || [],
-            materials: data.board.materials || [],
-            collections: data.board.collections || [],
+            boardToken: token!,
+            rooms: Array.isArray(parsed.rooms) ? parsed.rooms : [],
+            hotspots: Array.isArray(parsed.hotspots) ? parsed.hotspots : [],
+            materials: Array.isArray(parsed.materials) ? parsed.materials : [],
+            collections: Array.isArray(parsed.collections)
+              ? parsed.collections
+              : [],
             customizer: {
               ...DEFAULT_CUSTOMIZER,
-              ...(data.board.customizer || {}),
+              ...(parsed.customizer || {}),
             },
-            notes: data.board.notes || "",
+            notes: typeof parsed.notes === "string" ? parsed.notes : "",
           });
         }
-      })
-      .catch(() => {});
+      }
+    } catch {
+      // Ignore malformed local storage
+    }
   }, []);
 
   const persistBoard = (next: SavedDesignBoard) => {
     setBoard(next);
-    if (!next.boardToken) return;
-    fetch("/api/design-board", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(next),
-    }).catch(() => {});
+    try {
+      localStorage.setItem("feray_design_board_v1", JSON.stringify(next));
+    } catch {
+      // Ignore storage quota restrictions
+    }
   };
 
   const trackEvent: DesignBoardContextValue["trackEvent"] = (
@@ -150,17 +154,9 @@ export function DesignBoardProvider({
     metadata = {}
   ) => {
     if (!analyticsConsent) return;
-    fetch("/api/analytics", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        eventName,
-        sessionHash: board.boardToken.slice(0, 24),
-        roomId,
-        metadata,
-        consentGranted: true,
-      }),
-    }).catch(() => {});
+    void eventName;
+    void roomId;
+    void metadata;
   };
 
   const setAnalyticsConsent = (granted: boolean) => {

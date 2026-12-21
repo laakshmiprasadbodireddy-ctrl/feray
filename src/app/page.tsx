@@ -1,42 +1,22 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, Layers, Sparkles, Compass } from "lucide-react";
-import { prisma } from "@/lib/db";
+import { STATIC_HOTSPOTS, STATIC_PROJECTS } from "@/lib/static-catalog";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { VillaExperience } from "@/components/villa/VillaExperience";
 import { VILLA_ROOMS, DESIGN_COLLECTIONS, PROCESS_STAGES } from "@/lib/villa-data";
 
-export const dynamic = "force-dynamic";
-
-export default async function HomePage() {
-  const dbHotspots = await prisma.villaHotspot.findMany({
-    where: { active: true },
-  });
-
-  const hotspots = dbHotspots.map((h) => ({
-    slug: h.slug,
-    roomId: h.roomId,
-    title: h.title,
-    category: h.category,
-    style: h.style,
-    material: h.material,
-    finish: h.finish,
-    dimensions: h.dimensions,
-    customizable: h.customizable,
-    description: h.description,
-    position: [h.positionX, h.positionY, h.positionZ] as [
-      number,
-      number,
-      number,
-    ],
+export default function HomePage() {
+  const hotspots = STATIC_HOTSPOTS.map((h) => ({
+    ...h,
+    position: h.position as [number, number, number],
   }));
 
-  const featuredProjects = await prisma.project.findMany({
-    where: { status: "PUBLISHED", featured: true },
-    orderBy: { sortOrder: "asc" },
-    take: 3,
-  });
+  const featuredProjects = STATIC_PROJECTS.filter((p) => p.featured).slice(
+    0,
+    3
+  );
 
   return (
     <main className="min-h-screen bg-[#FAF8F4] text-[#252522]">

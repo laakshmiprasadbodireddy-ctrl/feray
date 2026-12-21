@@ -1,11 +1,13 @@
 import React from "react";
 import Link from "next/link";
-import { prisma } from "@/lib/db";
+import {
+  STATIC_COLLECTIONS,
+  STATIC_MATERIALS,
+  STATIC_FURNITURE,
+} from "@/lib/static-catalog";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MaterialCatalogueBrowser } from "@/components/MaterialCatalogueBrowser";
-
-export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Materials Catalogue & Design Collections",
@@ -13,22 +15,10 @@ export const metadata = {
     "Explore Feray Interiors' complete interior materials catalogue—plywood, HDHMR, blockboard, drawer channels, hinges, granite, quartz, travertine, laminates, tiles, glass, textiles, and lighting.",
 };
 
-export default async function CollectionsPage() {
-  const [collections, materials, furniture] = await Promise.all([
-    prisma.designCollection.findMany({
-      where: { active: true },
-      orderBy: { sortOrder: "asc" },
-    }),
-    prisma.material.findMany({
-      where: { active: true },
-      orderBy: [{ category: "asc" }, { code: "asc" }],
-    }),
-    prisma.furniture.findMany({
-      where: { active: true },
-      include: { primaryMaterial: true },
-      orderBy: { category: "asc" },
-    }),
-  ]);
+export default function CollectionsPage() {
+  const collections = STATIC_COLLECTIONS;
+  const materials = STATIC_MATERIALS;
+  const furniture = STATIC_FURNITURE;
 
   return (
     <main className="min-h-screen bg-[#F7F4EE] text-[#252522]">

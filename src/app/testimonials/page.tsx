@@ -1,12 +1,10 @@
 import React from "react";
 import Link from "next/link";
 import { Star } from "lucide-react";
-import { prisma } from "@/lib/db";
+import { STATIC_TESTIMONIALS } from "@/lib/static-catalog";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PROCESS_STAGES } from "@/lib/villa-data";
-
-export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Client Experience & Testimonials",
@@ -49,11 +47,8 @@ const FAQS = [
   },
 ];
 
-export default async function TestimonialsPage() {
-  const testimonials = await prisma.testimonial.findMany({
-    where: { approved: true },
-    orderBy: { createdAt: "desc" },
-  });
+export default function TestimonialsPage() {
+  const testimonials = STATIC_TESTIMONIALS;
 
   const faqSchema = {
     "@context": "https://schema.org",

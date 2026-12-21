@@ -1,9 +1,7 @@
 import React from "react";
-import { prisma } from "@/lib/db";
+import { STATIC_TEAM } from "@/lib/static-catalog";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-
-export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Our Team & Atelier",
@@ -11,10 +9,8 @@ export const metadata = {
     "Meet the architectural design, visualization, and turnkey engineering roles behind Feray Interiors.",
 };
 
-export default async function TeamPage() {
-  const members = await prisma.teamMember.findMany({
-    orderBy: { sortOrder: "asc" },
-  });
+export default function TeamPage() {
+  const members = STATIC_TEAM;
 
   return (
     <main className="min-h-screen bg-[#FAF8F4] text-[#252522]">
