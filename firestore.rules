@@ -1,0 +1,134 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: leads
+    // Document ID: {leadId} — must equal request.resource.data.referenceCode
+    //              matching ^(CON|MLI|DEL)-[0-9]{2}-[0-9]{6}$
+    // Access Pattern: Public static-hosted Feray Interiors website creates
+    //                 text-based lead documents via Firestore REST API.
+    //                 Studio staff review leads exclusively in Firebase Console.
+    //                 Zero client reads, queries, updates, or deletes allowed.
+    // Fields:
+    //   - referenceCode: string (required, immutable, matches ^(CON|MLI|DEL)-[0-9]{2}-[0-9]{6}$)
+    //   - kind: string (required, enum: ['consultation', 'enquiry', 'privacy_request'])
+    //   - fullName: string (required, 1..120 chars)
+    //   - phone: string (optional, 0..40 chars)
+    //   - email: string (optional, 0..160 chars)
+    //   - preferredDate: string (optional, 0..40 chars)
+    //   - preferredSlot: string (optional, 0..60 chars)
+    //   - propertyType: string (optional, 0..100 chars)
+    //   - location: string (optional, 0..160 chars)
+    //   - areaSqFt: string (optional, 0..40 chars)
+    //   - budgetRange: string (optional, 0..80 chars)
+    //   - preferredStyle: string (optional, 0..100 chars)
+    //   - roomInterest: string (optional, 0..160 chars)
+    //   - notes: string (optional, 0..1500 chars)
+    //   - marketingConsent: bool (optional)
+    //   - source: string (optional, 0..80 chars)
+    //   - designBoardSummary: string (optional, 0..500 chars)
+    //   - submittedAt: string (required, 10..50 chars)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isBoundedString(data[field], minLen, maxLen);
+    }
+
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidLead(data, leadId) {
+      return hasOnlyAllowedFields(data, [
+               'referenceCode',
+               'kind',
+               'fullName',
+               'phone',
+               'email',
+               'preferredDate',
+               'preferredSlot',
+               'propertyType',
+               'location',
+               'areaSqFt',
+               'budgetRange',
+               'preferredStyle',
+               'roomInterest',
+               'notes',
+               'marketingConsent',
+               'source',
+               'designBoardSummary',
+               'submittedAt'
+             ]) &&
+             hasRequiredFields(data, [
+               'referenceCode',
+               'kind',
+               'fullName',
+               'submittedAt'
+             ]) &&
+             data.referenceCode is string &&
+             data.referenceCode.matches('^(CON|MLI|DEL)-[0-9]{2}-[0-9]{6}$') &&
+             leadId == data.referenceCode &&
+             data.kind is string &&
+             data.kind in ['consultation', 'enquiry', 'privacy_request'] &&
+             isBoundedString(data.fullName, 1, 120) &&
+             isValidOptionalString(data, 'phone', 0, 40) &&
+             isValidOptionalString(data, 'email', 0, 160) &&
+             isValidOptionalString(data, 'preferredDate', 0, 40) &&
+             isValidOptionalString(data, 'preferredSlot', 0, 60) &&
+             isValidOptionalString(data, 'propertyType', 0, 100) &&
+             isValidOptionalString(data, 'location', 0, 160) &&
+             isValidOptionalString(data, 'areaSqFt', 0, 40) &&
+             isValidOptionalString(data, 'budgetRange', 0, 80) &&
+             isValidOptionalString(data, 'preferredStyle', 0, 100) &&
+             isValidOptionalString(data, 'roomInterest', 0, 160) &&
+             isValidOptionalString(data, 'notes', 0, 1500) &&
+             isValidOptionalBool(data, 'marketingConsent') &&
+             isValidOptionalString(data, 'source', 0, 80) &&
+             isValidOptionalString(data, 'designBoardSummary', 0, 500) &&
+             isBoundedString(data.submittedAt, 10, 50);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Customer contact, consultation, and privacy request leads.
+    // Public visitors can only create strictly validated lead records.
+    // All reads, listings, updates, and deletes are denied to protect PII.
+    match /leads/{leadId} {
+      allow read, update, delete: if false;
+      allow create: if isValidLead(request.resource.data, leadId);
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

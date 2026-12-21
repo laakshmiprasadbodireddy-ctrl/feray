@@ -25,10 +25,11 @@ export interface DirectSheetsPayload {
 }
 
 export interface DirectSheetsResult {
-  status: "SENT_TO_SHEETS" | "PENDING_CONFIG" | "FAILED";
+  status: "SAVED" | "PENDING_CONFIG" | "FAILED";
+  firestoreSaved: boolean;
+  sheetsSaved: boolean;
   referenceCode: string;
   prefilledFormUrl?: string;
-  channelUsed?: "google-sheets-webapp" | "google-forms" | "both";
   error?: string;
 }
 
@@ -38,14 +39,52 @@ export function generateClientRefCode(prefix: "CON" | "MLI" | "DEL"): string {
   return `${prefix}-${yr}-${rand}`;
 }
 
+function toFirestoreFields(
+  payload: DirectSheetsPayload,
+  submittedAt: string
+): Record<string, { stringValue: string } | { booleanValue: boolean }> {
+  const cleanStr = (val?: string, maxLen = 500) => ({
+    stringValue: (val || "").slice(0, maxLen),
+  });
+
+  return {
+    referenceCode: cleanStr(payload.referenceCode, 40),
+    kind: cleanStr(payload.kind, 30),
+    fullName: cleanStr(payload.fullName, 120),
+    phone: cleanStr(payload.phone, 40),
+    email: cleanStr(payload.email, 160),
+    preferredDate: cleanStr(payload.preferredDate, 40),
+    preferredSlot: cleanStr(payload.preferredSlot, 60),
+    propertyType: cleanStr(payload.propertyType, 100),
+    location: cleanStr(payload.location, 160),
+    areaSqFt: cleanStr(payload.areaSqFt, 40),
+    budgetRange: cleanStr(payload.budgetRange, 80),
+    preferredStyle: cleanStr(payload.preferredStyle, 100),
+    roomInterest: cleanStr(payload.roomInterest, 160),
+    notes: cleanStr(payload.notes, 1500),
+    marketingConsent: { booleanValue: Boolean(payload.marketingConsent) },
+    source: cleanStr(payload.source || "website", 80),
+    designBoardSummary: cleanStr(payload.designBoardSummary, 500),
+    submittedAt: cleanStr(submittedAt, 50),
+  };
+}
+
 /**
- * Saves any website lead, consultation booking, or privacy request directly
- * into Google Sheets (via Google Apps Script Web App URL and/or Google Form
- * `formResponse` endpoint) cleanly from static browser hosting without redirecting.
+ * Saves any website Contact Us booking, Project Enquiry, or Privacy Request
+ * directly to Firebase Spark Cloud Firestore (`leads` collection via REST)
+ * AND Google Sheets (Apps Script Web App / Google Forms), with zero WhatsApp redirect.
  */
 export async function submitLeadDirectToGoogleSheets(
   payload: DirectSheetsPayload
 ): Promise<DirectSheetsResult> {
+  const submittedAt = new Date().toISOString();
+  const firebaseProjectId = (
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "feray-307c3"
+  ).trim();
+  const firestoreEnabled =
+    process.env.NEXT_PUBLIC_DISABLE_FIRESTORE_LEADS !== "true" &&
+    firebaseProjectId.length > 0;
+
   const webhookUrl = (
     process.env.NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL || ""
   ).trim();
@@ -54,32 +93,53 @@ export async function submitLeadDirectToGoogleSheets(
     process.env.NEXT_PUBLIC_GOOGLE_FORM_ENTRIES || ""
   ).trim();
 
-  let sentSheetsWebhook = false;
-  let sentGoogleForm = false;
+  let firestoreSaved = false;
+  let sheetsSaved = false;
   let prefilledFormUrl: string | undefined;
 
-  // Store local copy safely in session/local browser history for reference
   if (typeof window !== "undefined") {
     try {
       const existing = JSON.parse(
         window.localStorage.getItem("feray_recent_submissions") || "[]"
       );
       if (Array.isArray(existing)) {
-        existing.unshift({
-          ...payload,
-          submittedAt: new Date().toISOString(),
-        });
+        existing.unshift({ ...payload, submittedAt });
         window.localStorage.setItem(
           "feray_recent_submissions",
           JSON.stringify(existing.slice(0, 10))
         );
       }
     } catch {
-      // Ignore storage quota restrictions
+      // Ignore storage quota errors
     }
   }
 
-  // 1. Direct Google Sheets Apps Script Web App POST (no-cors opaque send)
+  // 1. Save structured text record directly to Firebase Spark Cloud Firestore (`leads` collection)
+  if (firestoreEnabled) {
+    try {
+      const firestoreRes = await fetch(
+        `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+          firebaseProjectId
+        )}/databases/(default)/documents/leads?documentId=${encodeURIComponent(
+          payload.referenceCode
+        )}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fields: toFirestoreFields(payload, submittedAt),
+          }),
+        }
+      );
+      if (firestoreRes.ok) {
+        firestoreSaved = true;
+      }
+    } catch {
+      // Firestore database may not be initialized yet or offline; continue to Google Sheets fallback
+    }
+  }
+
+  // 2. Direct Google Sheets Apps Script Web App POST (`no-cors`)
   if (webhookUrl && webhookUrl.startsWith("https://")) {
     try {
       await fetch(webhookUrl, {
@@ -91,16 +151,16 @@ export async function submitLeadDirectToGoogleSheets(
         body: JSON.stringify({
           ...payload,
           studioBrand: "Feray Interiors",
-          submittedAt: new Date().toISOString(),
+          submittedAt,
         }),
       });
-      sentSheetsWebhook = true;
+      sheetsSaved = true;
     } catch {
-      // Handled below if neither channel succeeds
+      // Continue cleanly
     }
   }
 
-  // 2. Direct Google Forms -> Linked Google Sheet POST (`formResponse`)
+  // 3. Direct Google Forms -> Linked Google Sheet POST (`formResponse`)
   if (formUrl) {
     const { actionUrl, viewUrl } = normalizeGoogleFormUrl(formUrl);
     let entriesMap: GoogleFormEntriesMap = {};
@@ -147,29 +207,17 @@ export async function submitLeadDirectToGoogleSheets(
           },
           body: params.toString(),
         });
-        sentGoogleForm = true;
+        sheetsSaved = true;
       } catch {
         // Ignore if blocked offline
       }
     }
   }
 
-  if (sentSheetsWebhook || sentGoogleForm) {
-    return {
-      status: "SENT_TO_SHEETS",
-      referenceCode: payload.referenceCode,
-      prefilledFormUrl,
-      channelUsed:
-        sentSheetsWebhook && sentGoogleForm
-          ? "both"
-          : sentSheetsWebhook
-            ? "google-sheets-webapp"
-            : "google-forms",
-    };
-  }
-
   return {
-    status: "PENDING_CONFIG",
+    status: firestoreSaved || sheetsSaved ? "SAVED" : "PENDING_CONFIG",
+    firestoreSaved,
+    sheetsSaved,
     referenceCode: payload.referenceCode,
     prefilledFormUrl,
   };

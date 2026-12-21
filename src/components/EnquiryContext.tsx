@@ -80,7 +80,12 @@ function EnquiryModalShell({
   submitting: boolean;
   error: string | null;
   referenceCode: string | null;
-  sheetsState: { status: string; prefilledFormUrl?: string } | null;
+  sheetsState: {
+    status: string;
+    firestoreSaved?: boolean;
+    sheetsSaved?: boolean;
+    prefilledFormUrl?: string;
+  } | null;
   onSubmit: (e: React.FormEvent) => void;
 }) {
   const { board, totalSavedCount } = useDesignBoard();
@@ -146,11 +151,15 @@ function EnquiryModalShell({
                       <p className="flex items-center gap-1.5">
                         <FileSpreadsheet className="w-3.5 h-3.5 text-[#49382D] shrink-0" />
                         <span>
-                          Google Sheets Sync:{" "}
+                          Lead Storage (Spark Plan):{" "}
                           <strong className="text-[#252522]">
-                            {sheetsState.status === "SENT_TO_SHEETS"
-                              ? "Saved directly to Feray Interiors Google Sheets."
-                              : "Request logged locally (configure NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL for automatic live Google Sheets rows)."}
+                            {sheetsState.firestoreSaved && sheetsState.sheetsSaved
+                              ? "Saved to Firebase Firestore (feray-307c3) and Google Sheets."
+                              : sheetsState.firestoreSaved
+                                ? "Saved to Firebase Cloud Firestore (feray-307c3)."
+                                : sheetsState.sheetsSaved
+                                  ? "Saved directly to Feray Interiors Google Sheets."
+                                  : "Request logged locally (enable Firestore database in feray-307c3 or configure NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL)."}
                           </strong>
                         </span>
                       </p>
@@ -394,7 +403,7 @@ function EnquiryModalShell({
                   </span>
                 </label>
                 <p className="text-[11px] text-[#49382D]/80 pt-1">
-                  Submitted directly to Feray Interiors Google Sheets—no WhatsApp redirect required.
+                  Saved automatically to Feray Interiors cloud lead storage (Firebase Spark Firestore / Google Sheets)—no WhatsApp redirect required.
                 </p>
               </div>
 
@@ -432,6 +441,8 @@ export function EnquiryProvider({ children }: { children: React.ReactNode }) {
   const [referenceCode, setReferenceCode] = useState<string | null>(null);
   const [sheetsState, setSheetsState] = useState<{
     status: string;
+    firestoreSaved?: boolean;
+    sheetsSaved?: boolean;
     prefilledFormUrl?: string;
   } | null>(null);
 

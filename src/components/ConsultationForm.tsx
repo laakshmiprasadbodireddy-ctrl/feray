@@ -19,7 +19,8 @@ export function ConsultationForm() {
   const [refCode, setRefCode] = useState<string | null>(null);
   const [sheetsState, setSheetsState] = useState<{
     status: string;
-    channelUsed?: string;
+    firestoreSaved?: boolean;
+    sheetsSaved?: boolean;
     prefilledFormUrl?: string;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -88,11 +89,15 @@ export function ConsultationForm() {
             <p className="flex items-center gap-1.5">
               <FileSpreadsheet className="w-3.5 h-3.5 text-[#49382D] shrink-0" />
               <span>
-                Google Sheets Sync:{" "}
+                Lead Storage (Spark Plan):{" "}
                 <strong className="text-[#252522]">
-                  {sheetsState.status === "SENT_TO_SHEETS"
-                    ? "Saved directly to Feray Interiors Google Sheets."
-                    : "Reference logged locally (connect NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL in Firebase Spark build env for automatic live Google Sheets rows)."}
+                  {sheetsState.firestoreSaved && sheetsState.sheetsSaved
+                    ? "Saved to Firebase Firestore (feray-307c3) and Google Sheets."
+                    : sheetsState.firestoreSaved
+                      ? "Saved to Firebase Cloud Firestore (feray-307c3)."
+                      : sheetsState.sheetsSaved
+                        ? "Saved directly to Feray Interiors Google Sheets."
+                        : "Reference logged locally (enable Firestore database in feray-307c3 or set NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL for live cloud storage)."}
                 </strong>
               </span>
             </p>
@@ -253,7 +258,7 @@ export function ConsultationForm() {
       </div>
 
       <p className="text-[11px] text-[#49382D]/80">
-        Your request submits directly to Feray Interiors Google Sheets upon confirmation—no WhatsApp redirect required.
+        Your request saves automatically to Feray Interiors cloud lead storage (Firebase Spark Firestore / Google Sheets)—no WhatsApp redirect required.
       </p>
 
       {error && (

@@ -149,13 +149,37 @@ export function KitchenAndDiningSuite({
               </mesh>
             ))}
           </group>
-          {/* Stacked Ceramic Serving Bowls + Mortar & Pestle */}
+          {/* Stacked Ceramic Serving Bowls + Ceramic Teapot & Cups Tray */}
           <group position={[0.26, 0.98, 0.68]}>
-            {[0, 0.045].map((by, bi) => (
+            {[0, 0.045, 0.09].map((by, bi) => (
               <mesh key={bi} position={[0, by, 0]} castShadow>
                 <cylinderGeometry args={[0.12 - bi * 0.02, 0.08 - bi * 0.015, 0.055, 16]} />
                 <meshStandardMaterial color="#FAF8F4" roughness={0.22} />
               </mesh>
+            ))}
+          </group>
+          <group position={[0.22, 0.96, 0.16]}>
+            <mesh material={marbleMat}>
+              <boxGeometry args={[0.32, 0.02, 0.44]} />
+            </mesh>
+            <mesh position={[0, 0.08, -0.08]} castShadow>
+              <cylinderGeometry args={[0.075, 0.085, 0.12, 16]} />
+              <meshStandardMaterial color="#EDE5D8" roughness={0.2} />
+            </mesh>
+            <mesh position={[0, 0.15, -0.08]} material={champagneMat}>
+              <sphereGeometry args={[0.022, 10, 10]} />
+            </mesh>
+            {[0.08, 0.17].map((cz) => (
+              <group key={cz} position={[0.04, 0.05, cz]}>
+                <mesh>
+                  <cylinderGeometry args={[0.036, 0.026, 0.06, 12]} />
+                  <meshStandardMaterial color="#FAF8F4" roughness={0.18} />
+                </mesh>
+                <mesh position={[0, -0.032, 0]}>
+                  <cylinderGeometry args={[0.056, 0.045, 0.01, 12]} />
+                  <meshStandardMaterial color="#EDE5D8" roughness={0.2} />
+                </mesh>
+              </group>
             ))}
           </group>
           {/* Oil & Vinegar Dispensers + Mixing Bowl */}
@@ -486,31 +510,142 @@ export function KitchenAndDiningSuite({
         </group>
         <MoneyPlant position={[3.45, 0, -2.55]} scale={0.95} potMat={travMat} />
 
-        {/* Illuminated Glass-Front Crockery Display Cabinet & Sideboard (East Wall) */}
+        {/* Illuminated Open-Cavity Glass-Front Crockery Display Vitrine & Sideboard (East Wall) */}
         <group position={[3.85, 0, 0]}>
+          {/* Lower Walnut Sideboard + Drawers + Champagne Pulls */}
           <mesh position={[0, 0.45, 0]} castShadow material={walnutMat}>
             <boxGeometry args={[0.56, 0.88, 2.2]} />
           </mesh>
+          {[-0.72, 0, 0.72].map((z) => (
+            <mesh key={`sb-pull-${z}`} position={[-0.29, 0.64, z]} material={champagneMat}>
+              <boxGeometry args={[0.02, 0.025, 0.34]} />
+            </mesh>
+          ))}
           <mesh position={[0, 0.92, 0]} material={marbleMat}>
             <boxGeometry args={[0.6, 0.05, 2.24]} />
           </mesh>
-          <mesh position={[0.04, 1.9, 0]} castShadow material={charcoalMat}>
-            <boxGeometry args={[0.46, 1.85, 2.15]} />
+
+          {/* Open-Cavity Upper Vitrine Frame (Back, Top, Bottom & Side Walls so inside Crockery glows clearly) */}
+          <mesh position={[0.23, 1.9, 0]} castShadow material={charcoalMat}>
+            <boxGeometry args={[0.08, 1.85, 2.15]} />
           </mesh>
+          {[-1.04, 1.04].map((z) => (
+            <mesh key={`vit-side-${z}`} position={[0.03, 1.9, z]} castShadow material={charcoalMat}>
+              <boxGeometry args={[0.46, 1.85, 0.07]} />
+            </mesh>
+          ))}
+          <mesh position={[0.03, 2.8, 0]} castShadow material={charcoalMat}>
+            <boxGeometry args={[0.46, 0.07, 2.15]} />
+          </mesh>
+
+          {/* Smoked Glass Front Doors + Champagne Frame Handles */}
           <mesh position={[-0.2, 1.9, 0]} material={smokedGlassMat}>
             <boxGeometry args={[0.03, 1.72, 2.02]} />
           </mesh>
-          {[1.35, 1.85, 2.35].map((y) => (
-            <group key={y} position={[-0.02, y, 0]}>
+          {[-0.12, 0.12].map((z) => (
+            <mesh key={`vit-h-${z}`} position={[-0.22, 1.78, z]} material={champagneMat}>
+              <boxGeometry args={[0.02, 0.42, 0.02]} />
+            </mesh>
+          ))}
+
+          {/* 3 Warm Backlit Shelves Packed with Dinnerware, Porcelain Bowls, Wine Glasses & Platters */}
+          {[1.32, 1.82, 2.32].map((y, sIdx) => (
+            <group key={y} position={[0.01, y, 0]}>
               <mesh material={walnutMat}>
                 <boxGeometry args={[0.38, 0.03, 2.0]} />
               </mesh>
-              {[-0.6, 0, 0.6].map((z) => (
-                <mesh key={z} position={[0, 0.08, z]}>
-                  <cylinderGeometry args={[0.14, 0.14, 0.12, 14]} />
-                  <meshStandardMaterial color="#FAF8F4" roughness={0.22} />
-                </mesh>
-              ))}
+              <mesh position={[0.16, 0.42, 0]}>
+                <boxGeometry args={[0.025, 0.025, 1.94]} />
+                <meshStandardMaterial
+                  color="#FFE2B3"
+                  emissive="#FFB95E"
+                  emissiveIntensity={ledGlow}
+                />
+              </mesh>
+
+              {/* Bottom Shelf: Stacked Fine Bone-China Dinner Plates & Soup Tureen */}
+              {sIdx === 0 && (
+                <>
+                  {[-0.65, 0.65].map((z) => (
+                    <group key={`plates-${z}`} position={[-0.02, 0.02, z]}>
+                      {[0, 0.028, 0.056, 0.084, 0.112].map((py, pi) => (
+                        <mesh key={pi} position={[0, py, 0]} castShadow>
+                          <cylinderGeometry args={[0.145, 0.12, 0.02, 18]} />
+                          <meshStandardMaterial color={pi % 2 === 0 ? "#FAF8F4" : "#EDE5D8"} roughness={0.18} />
+                        </mesh>
+                      ))}
+                    </group>
+                  ))}
+                  {/* Central Soup Tureen / Ceramic Bowl with Champagne Knob */}
+                  <group position={[-0.02, 0.1, 0]}>
+                    <mesh castShadow>
+                      <cylinderGeometry args={[0.15, 0.1, 0.16, 18]} />
+                      <meshStandardMaterial color="#FAF8F4" roughness={0.2} />
+                    </mesh>
+                    <mesh position={[0, 0.1, 0]} material={champagneMat}>
+                      <sphereGeometry args={[0.028, 10, 10]} />
+                    </mesh>
+                  </group>
+                </>
+              )}
+
+              {/* Middle Shelf: Stemmed Wine Glasses, Crystal Decanter & Teapot + Teacups */}
+              {sIdx === 1 && (
+                <>
+                  {[-0.78, -0.58, -0.38].map((gz) => (
+                    <group key={`goblet-${gz}`} position={[-0.02, 0.02, gz]}>
+                      <mesh position={[0, 0.01, 0]} material={smokedGlassMat}>
+                        <cylinderGeometry args={[0.04, 0.04, 0.01, 12]} />
+                      </mesh>
+                      <mesh position={[0, 0.075, 0]} material={champagneMat}>
+                        <cylinderGeometry args={[0.008, 0.008, 0.12, 8]} />
+                      </mesh>
+                      <mesh position={[0, 0.17, 0]} material={smokedGlassMat}>
+                        <cylinderGeometry args={[0.046, 0.025, 0.095, 14]} />
+                      </mesh>
+                    </group>
+                  ))}
+                  {/* Porcelain Teapot & 2 Cups + Saucers */}
+                  <group position={[-0.02, 0.09, 0.1]}>
+                    <mesh castShadow>
+                      <cylinderGeometry args={[0.085, 0.095, 0.14, 16]} />
+                      <meshStandardMaterial color="#EDE5D8" roughness={0.18} />
+                    </mesh>
+                    <mesh position={[0, 0.09, 0]} material={champagneMat}>
+                      <sphereGeometry args={[0.022, 10, 10]} />
+                    </mesh>
+                  </group>
+                  {[0.46, 0.72].map((cz) => (
+                    <group key={`cup-${cz}`} position={[-0.02, 0.055, cz]}>
+                      <mesh>
+                        <cylinderGeometry args={[0.045, 0.032, 0.075, 14]} />
+                        <meshStandardMaterial color="#FAF8F4" roughness={0.16} />
+                      </mesh>
+                      <mesh position={[0, -0.038, 0]}>
+                        <cylinderGeometry args={[0.068, 0.055, 0.012, 14]} />
+                        <meshStandardMaterial color="#EDE5D8" roughness={0.2} />
+                      </mesh>
+                    </group>
+                  ))}
+                </>
+              )}
+
+              {/* Top Shelf: Vertical Display Charger Platters & Crystal Pitchers */}
+              {sIdx === 2 && (
+                <>
+                  {[-0.65, 0.65].map((pz) => (
+                    <mesh key={`platter-${pz}`} position={[0.06, 0.19, pz]} rotation={[0, -Math.PI / 2 + 0.12, 0]} castShadow>
+                      <cylinderGeometry args={[0.17, 0.17, 0.024, 22]} />
+                      <meshStandardMaterial color="#FAF8F4" roughness={0.18} />
+                    </mesh>
+                  ))}
+                  {[-0.2, 0.2].map((dz, di) => (
+                    <mesh key={`decanter-${dz}`} position={[-0.02, 0.16, dz]} material={di === 0 ? champagneMat : travMat}>
+                      <cylinderGeometry args={[0.045, 0.085, 0.28, 16]} />
+                    </mesh>
+                  ))}
+                </>
+              )}
             </group>
           ))}
         </group>
