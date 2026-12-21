@@ -1,3 +1,5 @@
+import { doc, setDoc } from "firebase/firestore";
+import { getFirebaseDb } from "@/lib/firebase-client";
 import {
   normalizeGoogleFormUrl,
   buildGoogleFormParams,
@@ -39,51 +41,42 @@ export function generateClientRefCode(prefix: "CON" | "MLI" | "DEL"): string {
   return `${prefix}-${yr}-${rand}`;
 }
 
-function toFirestoreFields(
-  payload: DirectSheetsPayload,
-  submittedAt: string
-): Record<string, { stringValue: string } | { booleanValue: boolean }> {
-  const cleanStr = (val?: string, maxLen = 500) => ({
-    stringValue: (val || "").slice(0, maxLen),
-  });
-
+function buildLeadDocument(payload: DirectSheetsPayload, submittedAt: string) {
+  const clamp = (val: string | undefined, max: number) => (val || "").slice(0, max);
   return {
-    referenceCode: cleanStr(payload.referenceCode, 40),
-    kind: cleanStr(payload.kind, 30),
-    fullName: cleanStr(payload.fullName, 120),
-    phone: cleanStr(payload.phone, 40),
-    email: cleanStr(payload.email, 160),
-    preferredDate: cleanStr(payload.preferredDate, 40),
-    preferredSlot: cleanStr(payload.preferredSlot, 60),
-    propertyType: cleanStr(payload.propertyType, 100),
-    location: cleanStr(payload.location, 160),
-    areaSqFt: cleanStr(payload.areaSqFt, 40),
-    budgetRange: cleanStr(payload.budgetRange, 80),
-    preferredStyle: cleanStr(payload.preferredStyle, 100),
-    roomInterest: cleanStr(payload.roomInterest, 160),
-    notes: cleanStr(payload.notes, 1500),
-    marketingConsent: { booleanValue: Boolean(payload.marketingConsent) },
-    source: cleanStr(payload.source || "website", 80),
-    designBoardSummary: cleanStr(payload.designBoardSummary, 500),
-    submittedAt: cleanStr(submittedAt, 50),
+    referenceCode: clamp(payload.referenceCode, 40),
+    kind: clamp(payload.kind, 30),
+    fullName: clamp(payload.fullName.trim() || "Visitor", 120),
+    phone: clamp(payload.phone, 40),
+    email: clamp(payload.email, 160),
+    preferredDate: clamp(payload.preferredDate, 40),
+    preferredSlot: clamp(payload.preferredSlot, 60),
+    propertyType: clamp(payload.propertyType, 100),
+    location: clamp(payload.location, 160),
+    areaSqFt: clamp(payload.areaSqFt, 40),
+    budgetRange: clamp(payload.budgetRange, 80),
+    preferredStyle: clamp(payload.preferredStyle, 100),
+    roomInterest: clamp(payload.roomInterest, 160),
+    notes: clamp(payload.notes, 1500),
+    marketingConsent: Boolean(payload.marketingConsent),
+    source: clamp(payload.source || "website", 80),
+    designBoardSummary: clamp(payload.designBoardSummary, 500),
+    submittedAt: clamp(submittedAt, 50),
   };
 }
 
 /**
  * Saves any website Contact Us booking, Project Enquiry, or Privacy Request
- * directly to Firebase Spark Cloud Firestore (`leads` collection via REST)
+ * directly to Firebase Cloud Firestore (`feray-307c3` via modular SDK)
  * AND Google Sheets (Apps Script Web App / Google Forms), with zero WhatsApp redirect.
  */
 export async function submitLeadDirectToGoogleSheets(
   payload: DirectSheetsPayload
 ): Promise<DirectSheetsResult> {
   const submittedAt = new Date().toISOString();
-  const firebaseProjectId = (
-    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "feray-307c3"
-  ).trim();
   const firestoreEnabled =
-    process.env.NEXT_PUBLIC_DISABLE_FIRESTORE_LEADS !== "true" &&
-    firebaseProjectId.length > 0;
+    typeof window !== "undefined" &&
+    process.env.NEXT_PUBLIC_DISABLE_FIRESTORE_LEADS !== "true";
 
   const webhookUrl = (
     process.env.NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL || ""
@@ -114,28 +107,19 @@ export async function submitLeadDirectToGoogleSheets(
     }
   }
 
-  // 1. Save structured text record directly to Firebase Spark Cloud Firestore (`leads` collection)
+  // 1. Save structured text record directly to Firebase Cloud Firestore via Modular SDK (`leads/{referenceCode}`)
   if (firestoreEnabled) {
     try {
-      const firestoreRes = await fetch(
-        `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
-          firebaseProjectId
-        )}/databases/(default)/documents/leads?documentId=${encodeURIComponent(
-          payload.referenceCode
-        )}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            fields: toFirestoreFields(payload, submittedAt),
-          }),
-        }
+      const db = getFirebaseDb();
+      const leadDoc = buildLeadDocument(payload, submittedAt);
+      const writePromise = setDoc(doc(db, "leads", payload.referenceCode), leadDoc);
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("Firestore write timeout")), 6000)
       );
-      if (firestoreRes.ok) {
-        firestoreSaved = true;
-      }
+      await Promise.race([writePromise, timeoutPromise]);
+      firestoreSaved = true;
     } catch {
-      // Firestore database may not be initialized yet or offline; continue to Google Sheets fallback
+      // Firestore may not be initialized or rules not deployed yet; continue to Google Sheets fallback
     }
   }
 

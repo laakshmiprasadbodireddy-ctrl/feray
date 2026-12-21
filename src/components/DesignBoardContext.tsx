@@ -2,6 +2,10 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { Bookmark, X, Trash2, Sparkles } from "lucide-react";
+import {
+  initFirebaseAnalytics,
+  logFirebaseEvent,
+} from "@/lib/firebase-client";
 
 export interface DesignCustomizerState {
   countertop: "calacatta" | "quartz" | "granite";
@@ -104,6 +108,7 @@ export function DesignBoardProvider({
     if (storedConsent === "granted") {
       setAnalyticsConsentState(true);
       setConsentBannerDismissed(true);
+      void initFirebaseAnalytics();
     } else if (storedConsent === "essential") {
       setAnalyticsConsentState(false);
       setConsentBannerDismissed(true);
@@ -154,9 +159,12 @@ export function DesignBoardProvider({
     metadata = {}
   ) => {
     if (!analyticsConsent) return;
-    void eventName;
-    void roomId;
-    void metadata;
+    void logFirebaseEvent(eventName, {
+      room_id: roomId,
+      ...(Object.fromEntries(
+        Object.entries(metadata).map(([k, v]) => [k, String(v)])
+      ) as Record<string, string>),
+    });
   };
 
   const setAnalyticsConsent = (granted: boolean) => {
@@ -166,6 +174,9 @@ export function DesignBoardProvider({
       "feray_analytics_consent",
       granted ? "granted" : "essential"
     );
+    if (granted) {
+      void initFirebaseAnalytics();
+    }
   };
 
   const toggleItem = (
